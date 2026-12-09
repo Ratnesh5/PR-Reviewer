@@ -1,0 +1,59 @@
+# Repository configuration for PR Reviewer Bot (GitHub Action)
+enabled: true
+language: en-US
+tone_instructions: "Be direct, constructive, and technically precise. Avoid filler praise."
+
+reviews:
+  # assertive = thorough CodeRabbit/Copilot style; chill = critical/major defects only
+  profile: assertive
+  auto_review:
+    enabled: true
+    drafts: false
+    ignore_title_keywords:
+      - "wip"
+      - "do not review"
+      - "[skip review]"
+    base_branches: []
+  incremental: true
+  summary: true
+  sequence_diagram: true
+  collapse_walkthrough: true
+  request_changes_on_critical: false
+  min_severity: minor
+  min_confidence: 0.65
+  max_comments: 15
+  enable_suggestions: true
+  include_repo_instructions: true
+
+  path_filters:
+    - "!**/package-lock.json"
+    - "!**/pnpm-lock.yaml"
+    - "!**/yarn.lock"
+    - "!**/dist/**"
+    - "!**/build/**"
+    - "!**/coverage/**"
+    - "!**/*.min.js"
+    - "!**/*.map"
+
+  path_instructions:
+    - path: "src/llm/**"
+      instructions: "Verify schema validation, JSON parsing fallbacks, and API retry handling."
+    - path: "src/action/**"
+      instructions: "Verify GitHub Actions inputs, permissions checks, and error handling."
+
+  custom_guidelines:
+    - "Verify error paths and avoid silently swallowing exceptions."
+    - "Check for missing input validation, injection risks, or leaked secrets."
+
+chat:
+  auto_reply: true
+  bot_mentions:
+    - "@pr-reviewer"
+
+llm:
+  # Supported providers: gemini | openrouter | groq | openai | anthropic | ollama | openai-compatible
+  provider: gemini
+  # Leave model blank to use the provider default (e.g. gemini-2.5-flash, openrouter/free, openai/gpt-oss-120b)
+  model: gemini-2.5-flash
+  max_tokens: 8192
+  temperature: 0.1

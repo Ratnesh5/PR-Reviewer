@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.local
+coverage/
+*.log
+# Keep dist/action/index.cjs if publishing as a GitHub Action, ignore other build outputs
+dist/*
+!dist/action/
+dist/action/*
+!dist/action/index.cjs

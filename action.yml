@@ -1,0 +1,57 @@
+name: "PR Reviewer Bot (Multi-Model AI)"
+description: "AI Pull Request reviewer GitHub Action (CodeRabbit & Copilot style) supporting Google Gemini, OpenRouter, Groq, OpenAI, Claude, and Ollama."
+author: "PR-Reviewer"
+branding:
+  icon: "git-pull-request"
+  color: "purple"
+
+inputs:
+  provider:
+    description: "LLM provider: gemini (free tier available), openrouter, groq, openai, anthropic, ollama, or openai-compatible."
+    required: false
+  model:
+    description: "Model ID override (e.g. gemini-2.5-flash, openrouter/free, openai/gpt-oss-120b, gpt-4o-mini, claude-sonnet-5-5)."
+    required: false
+  api-key:
+    description: "API key for the selected provider (or pass via provider env var like GEMINI_API_KEY / OPENROUTER_API_KEY)."
+    required: false
+  anthropic-api-key:
+    description: "Legacy alias for api-key when using anthropic."
+    required: false
+  base-url:
+    description: "Custom OpenAI-compatible base URL (optional)."
+    required: false
+  github-token:
+    description: "GitHub token with pull-requests:write, issues:write, and contents:read permissions."
+    required: false
+    default: ${{ github.token }}
+  profile:
+    description: "Review profile override: assertive or chill."
+    required: false
+  min-severity:
+    description: "Minimum finding severity: critical, major, minor, or nitpick."
+    required: false
+  max-comments:
+    description: "Maximum inline comments per review."
+    required: false
+  request-changes-on-critical:
+    description: "Submit REQUEST_CHANGES review when critical issues are found."
+    required: false
+  config-path:
+    description: "Path to custom .pr-reviewer.yml config file."
+    required: false
+  pr-number:
+    description: "Pull request number (used for workflow_dispatch)."
+    required: false
+
+outputs:
+  skipped:
+    description: "Whether the review was skipped."
+  findings-count:
+    description: "Number of inline review comments posted."
+  reviewed-files-count:
+    description: "Number of changed files reviewed."
+
+runs:
+  using: "node20"
+  main: "dist/action/index.cjs"

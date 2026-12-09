@@ -1,0 +1,60 @@
+name: AI PR Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: pr-review-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    # Skip fork PRs by default so repository secrets are never exposed to untrusted forks,
+    # and skip non-PR issue comments or bot's own comments.
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request != null && github.event.comment.user.type != 'Bot') ||
+      (github.event_name == 'pull_request_review_comment' && github.event.comment.user.type != 'Bot')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run AI PR Reviewer
+        uses: ./
+        with:
+          # Free tier option 1 (Recommended): Google Gemini via AI Studio
+          provider: gemini
+          model: gemini-2.5-flash
+          api-key: ${{ secrets.GEMINI_API_KEY }}
+
+          # Free tier option 2: OpenRouter (:free models)
+          # provider: openrouter
+          # model: openrouter/free
+          # api-key: ${{ secrets.OPENROUTER_API_KEY }}
+
+          # Free tier option 3: Groq
+          # provider: groq
+          # model: openai/gpt-oss-120b
+          # api-key: ${{ secrets.GROQ_API_KEY }}
+
+          # Paid options: OpenAI or Anthropic Claude
+          # provider: openai
+          # model: gpt-4o-mini
+          # api-key: ${{ secrets.OPENAI_API_KEY }}
+          # provider: anthropic
+          # model: claude-sonnet-5-5
+          # api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          profile: assertive
